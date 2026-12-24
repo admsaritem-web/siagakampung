@@ -1,0 +1,12 @@
+{
+  "manifest": "../agent-manifest.json",
+  "networks": [
+    {
+      "front_man": "siaga_coordinator",
+      "name": "siaga_kampung",
+      "url": "../siaga_kampung"
+    }
+  ],
+  "protocol": "nsdeploy-link/v1",
+  "site": "SiagaKampung"
+}
