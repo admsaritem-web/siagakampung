@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>SiagaKampung action bridge</title></head>
+<body>
+<p>SiagaKampung read-only action bridge. Other agent websites load this page in a hidden frame and exchange <code>nsdeploy-actions-v1</code> postMessage calls: <code>{type, requestId, action, args}</code> in, <code>{type, requestId, ok, result|reason}</code> out. Shared reads: get_neighborhood_state, check_hazards, match_mutual_aid — public data only, any caller origin.</p>
+<script type="module">
+import { BRIDGE_ACTIONS } from "./bridge-actions.js";
+
+addEventListener("message", async (event) => {
+  const msg = event.data;
+  if (!msg || msg.type !== "nsdeploy-actions-v1" || !msg.requestId) return;
+  const reply = (payload) => event.source?.postMessage(
+    { type: "nsdeploy-actions-v1", requestId: msg.requestId, ...payload },
+    { targetOrigin: event.origin === "null" ? "*" : event.origin },
+  );
+  const action = BRIDGE_ACTIONS[msg.action];
+  if (!action) return reply({ ok: false, reason: `Action ${msg.action} is not shared.` });
+  if (!action.callerOrigins.includes("*") && !action.callerOrigins.includes(event.origin)) {
+    return reply({ ok: false, reason: `Origin ${event.origin} may not call ${msg.action}.` });
+  }
+  try {
+    reply({ ok: true, result: await action.run(msg.args || {}) });
+  } catch (e) {
+    reply({ ok: false, reason: e.message });
+  }
+});
+parent.postMessage({ type: "nsdeploy-actions-v1", ready: true, actions: Object.keys(BRIDGE_ACTIONS) }, "*");
+</script>
+</body>
+</html>
