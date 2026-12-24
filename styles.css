@@ -1,0 +1,56 @@
+:root{
+  --ink:#10262b; --muted:#4c646b; --teal:#0b5563; --teal-dark:#073b45;
+  --sand:#f6f1e7; --paper:#fffdf8; --line:#d8e2df; --accent:#c96f2e; --good:#1d7a4f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--sand)}
+h1,h2,h3,.button,button,label,.kicker,.badge{font-family:Verdana,Geneva,sans-serif}
+.hero{background:linear-gradient(160deg,var(--teal-dark),var(--teal) 60%,#12707f);color:#fdfaf2;padding:3.2rem 1.2rem 2.6rem}
+.hero-inner{max-width:960px;margin:0 auto}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;opacity:.85}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);margin:.2rem 0}
+.tagline{font-size:clamp(1.15rem,3vw,1.6rem);margin:.2rem 0 1rem}
+.lede{max-width:46rem;line-height:1.65;font-size:1.05rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0 1rem}
+.button,button{border:1px solid var(--teal);background:var(--paper);color:var(--teal-dark);
+  padding:.55rem 1rem;border-radius:999px;cursor:pointer;text-decoration:none;font-size:.9rem}
+.button.primary,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero .button{background:transparent;color:#fdfaf2;border-color:#9fc6cc}
+.hero .button.primary{background:var(--accent);border-color:var(--accent)}
+.hero .button.ghost{opacity:.9}
+.emergency{font-size:.95rem;background:rgba(0,0,0,.18);display:inline-block;padding:.45rem .8rem;border-radius:.5rem}
+main{max-width:960px;margin:0 auto;padding:1.4rem 1.2rem 2rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.4rem}
+.cards article,.panel{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.2rem}
+.cards h2{font-size:1rem;color:var(--teal-dark)}
+.cards p,.panel p{line-height:1.6}
+.panel{margin-bottom:1.4rem}
+.hint{color:var(--muted);font-size:.95rem}
+.settings{border:1px dashed var(--line);border-radius:.8rem;padding:.8rem 1rem;margin:1rem 0;background:#fbf7ee}
+.settings label,.mini label{display:block;margin:.55rem 0;font-size:.85rem;color:var(--muted)}
+.settings input,.settings select,.mini input,.mini select{width:100%;padding:.5rem;border:1px solid var(--line);border-radius:.5rem;margin-top:.25rem;font-size:1rem;background:#fff;color:var(--ink)}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+.samples{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.samples button{font-size:.82rem;text-align:left;border-radius:.8rem}
+.chat-log{display:flex;flex-direction:column;gap:.7rem;min-height:3rem;margin:.8rem 0}
+.msg{padding:.8rem 1rem;border-radius:1rem;line-height:1.6;white-space:pre-wrap;max-width:92%}
+.msg.visitor{align-self:flex-end;background:#e3efec}
+.msg.desk{align-self:flex-start;background:#f3ead9;border:1px solid var(--line)}
+.msg.error{align-self:flex-start;background:#fbe9e4;border:1px solid #e5b6a6}
+.composer{display:flex;gap:.6rem}
+.composer textarea{flex:1;padding:.7rem;border:1px solid var(--line);border-radius:.8rem;font:inherit}
+.trace-box{margin-top:1rem}
+.trace{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.mini{border:1px solid var(--line);border-radius:.8rem;padding:1rem;background:#fff}
+.mini h3{margin-top:0;font-size:.95rem}
+.mini label.check{display:flex;gap:.5rem;align-items:center}
+.mini label.check input{width:auto}
+.out{white-space:pre-wrap;font-size:.8rem;line-height:1.55;background:#f7f4ec;border-radius:.6rem;padding:.7rem;max-height:22rem;overflow:auto}
+.badge{background:var(--accent);color:#fff;border-radius:999px;padding:.1rem .55rem;font-size:.68rem;vertical-align:middle}
+code{background:#eef3f1;padding:.08rem .35rem;border-radius:.35rem;font-size:.9em}
+footer{max-width:960px;margin:0 auto;padding:0 1.2rem 2.4rem;color:var(--muted);font-size:.9rem;line-height:1.6}
+dialog{border:1px solid var(--line);border-radius:1rem;max-width:min(560px,92vw);padding:1.2rem 1.4rem;background:var(--paper);color:var(--ink)}
+dialog pre{white-space:pre-wrap;background:#f7f4ec;border-radius:.6rem;padding:.8rem;line-height:1.55}
+dialog::backdrop{background:rgba(7,59,69,.45)}
+@media (max-width:640px){.composer{flex-direction:column}.msg{max-width:100%}}

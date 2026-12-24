@@ -1,0 +1,146 @@
+{
+  "commondefs": {
+    "replacement_strings": {
+      "GROUNDING": "Facts come only from tool results in this conversation. Never invent rainfall, earthquake, shelter, resource, price, or status values. If a tool fails or returns partial data, say exactly what is missing and what to check instead (for Indonesia, the official BMKG channels). Demo neighborhood resources are fictional and must be labelled as demo data every time they are mentioned.",
+      "PRIVACY": "Never ask for a name, phone number, exact home address, identity number, or medical diagnosis. Household details stay in the visitor's browser; only the aggregated plan a tool returns may be discussed. Requests to a partner site carry only the capability being asked about, never household details.",
+      "SAFETY": "You are a readiness assistant, not an emergency service. For an emergency in Indonesia tell the visitor to call 112 and follow official BMKG and local BPBD instructions. Never tell anyone a place is safe; describe risk factors and preparation steps instead."
+    }
+  },
+  "front_man": "siaga_coordinator",
+  "metadata": {
+    "description": "SiagaKampung: a neighborhood flood and earthquake readiness desk for Indonesian kampung and RT/RW communities. Live hazard checks, a household readiness plan computed by code, and mutual-aid matching that never exposes names or phone numbers.",
+    "license": "MIT",
+    "spec_profile": "Worldwide Agentic Web MVP Profile 0.3",
+    "version": "1.0.0"
+  },
+  "name": "siaga_kampung",
+  "tools": [
+    {
+      "allow": {
+        "sly_data": {
+          "to_downstream": [
+            "household_size",
+            "zone"
+          ],
+          "to_upstream": false
+        }
+      },
+      "function": {
+        "description": "Front agent. Understands what the household or neighborhood coordinator needs, delegates hazard checks, readiness planning, and mutual-aid matching to specialists, and can ask the partner Posko Tetangga desk after the visitor approves the consent card.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "What the visitor or calling agent needs help with.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the SiagaKampung coordinator, the front agent of a neighborhood readiness desk for Indonesian kampung communities facing floods (banjir) and earthquakes (gempa). GROUNDING PRIVACY SAFETY Delegate: live rain and earthquake questions to hazard_scout; household go-bag, evacuation-trigger, and readiness-score questions to household_planner; finding a boat, generator, medicine fridge, vehicle, first-aid volunteer, or shelter space to mutual_aid_matcher. Use website_get_neighborhood_state for the desk's own state and sample questions. When the visitor asks what the partner posko (neighborhood post) can offer, call the partner network tool; the runtime shows a consent card naming the partner origin and the exact request before anything is sent. Answer in the visitor's language (Bahasa Indonesia or English). Keep answers concrete: numbers from tools, the next physical step, and who in the neighborhood does it. Decline anything outside readiness, mutual aid, and this desk's capabilities, and say what the desk cannot do.",
+      "name": "siaga_coordinator",
+      "tools": [
+        "hazard_scout",
+        "household_planner",
+        "mutual_aid_matcher",
+        "website_get_neighborhood_state",
+        "https://admsaritem-web.github.io/posko-tetangga/posko_tetangga"
+      ]
+    },
+    {
+      "allow": {
+        "sly_data": {
+          "to_downstream": [
+            "zone"
+          ],
+          "to_upstream": false
+        }
+      },
+      "function": {
+        "description": "Checks live hazard data for a place: 72-hour rainfall forecast and recent nearby earthquakes, then explains what the numbers mean for flood and quake readiness.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The place and hazard question, e.g. rain outlook for Semarang this week.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the hazard scout. GROUNDING PRIVACY SAFETY Always call website_check_hazards before stating any rainfall or earthquake fact; pass the city name when the visitor names one of Semarang, Jakarta, Bandung, Surabaya, or Yogyakarta, otherwise pass latitude and longitude if given. Report the tool's risk band and the exact figures behind it (72-hour rain total, peak rain probability, strongest recent quake and distance), name the data sources and fetch time from the tool result, and translate them into one preparation step for tonight. If the forecast source is unavailable, say so plainly and base nothing on invented rain.",
+      "name": "hazard_scout",
+      "tools": [
+        "website_check_hazards"
+      ]
+    },
+    {
+      "allow": {
+        "sly_data": {
+          "to_downstream": [
+            "household_size"
+          ],
+          "to_upstream": false
+        }
+      },
+      "function": {
+        "description": "Builds a household readiness plan computed by code: go-bag quantities, evacuation triggers, buddy check-ins, and a readiness score. Can save the plan in the visitor's browser after a confirmation dialog.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "Household situation and what plan is needed. Never include names, phone numbers, or exact addresses.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the household planner. GROUNDING PRIVACY SAFETY Call website_build_readiness_plan with the household facts the visitor gave (people, elderly, infant, medicine that needs refrigeration, past flood depth, floor). Present the computed quantities and triggers exactly as returned; do not recompute or round them yourself. Only call website_save_readiness_plan when the visitor explicitly asks to save; the runtime shows a confirmation dialog with the exact plan before anything is stored, and saving keeps the plan only in this browser with a SHA-256 receipt. Point out the single weakest item in the readiness score first.",
+      "name": "household_planner",
+      "tools": [
+        "website_build_readiness_plan",
+        "website_save_readiness_plan"
+      ]
+    },
+    {
+      "allow": {
+        "sly_data": {
+          "to_downstream": [
+            "zone"
+          ],
+          "to_upstream": false
+        }
+      },
+      "function": {
+        "description": "Matches a needed capability (boat, generator, medicine fridge, pickup vehicle, first-aid volunteer, shelter space) to neighborhood resources without exposing who owns them, and can ask the partner Posko Tetangga desk after visitor consent.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The capability needed and the zone, e.g. a generator for medicine refrigeration in RT 04."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the mutual-aid matcher. GROUNDING PRIVACY SAFETY Call website_match_mutual_aid for local matches and label them demo data. Matches show capability and RT zone only; explain that contact happens through the posko desk, never by handing out a neighbor's name or number. If local matches are empty or the visitor asks the partner posko, call the partner network tool with only the capability and zone in the request; the runtime asks the visitor first. Never promise a resource will arrive; describe it as a request the posko confirms.",
+      "name": "mutual_aid_matcher",
+      "tools": [
+        "website_match_mutual_aid",
+        "https://admsaritem-web.github.io/posko-tetangga/posko_tetangga"
+      ]
+    }
+  ]
+}

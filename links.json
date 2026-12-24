@@ -1,0 +1,8 @@
+{
+  "networks": {
+    "siaga_kampung": {
+      "posko_tetangga": "https://admsaritem-web.github.io/posko-tetangga/posko_tetangga"
+    }
+  },
+  "version": 1
+}

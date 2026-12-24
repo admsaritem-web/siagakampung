@@ -1,0 +1,91 @@
+{
+  "actions": {
+    "agentTools": [
+      "get_neighborhood_state",
+      "check_hazards",
+      "build_readiness_plan",
+      "match_mutual_aid",
+      "save_readiness_plan"
+    ],
+    "bridge": "./bridge/action-bridge.html",
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "siaga_coordinator",
+    "network": "siaga_kampung",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "Static bundle; other agent sites call this network through its published manifest and the read-only action bridge instead of a hosted MCP facade."
+  },
+  "allowed_peers": [
+    "https://admsaritem-web.github.io"
+  ],
+  "brand": "SiagaKampung — Neighborhood Readiness Desk",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "siaga_kampung",
+          "siaga_coordinator"
+        ],
+        "front_man": "siaga_coordinator",
+        "network": "siaga_kampung",
+        "url": "siaga_kampung"
+      }
+    ],
+    "imports": [
+      {
+        "label": "Posko Tetangga partner desk",
+        "name": "posko_tetangga",
+        "url": "https://admsaritem-web.github.io/posko-tetangga/posko_tetangga"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Flood and earthquake readiness for Indonesian kampung neighborhoods: live hazard checks, a code-computed household plan, and mutual-aid matching that never exposes names or phone numbers. Asks the partner Posko Tetangga desk only after a consent card.",
+      "front_man": "siaga_coordinator",
+      "hocon": "./siaga_kampung.network.json",
+      "name": "siaga_kampung",
+      "sample_queries": [
+        "How much rain is forecast for Semarang in the next 72 hours, and what should our RT prepare tonight?",
+        "We are 5 people with one grandmother and medicine that must stay cold. Our street flooded 40 cm last year. Build our readiness plan.",
+        "Who near RT 04 has a generator or a medicine fridge we could request through the posko?",
+        "Ask the partner posko what shelter space and boats it can offer this week.",
+        "Can you order sandbags and pay the supplier for us?"
+      ],
+      "tags": [
+        "agentified-website",
+        "disaster-readiness",
+        "mutual-aid",
+        "indonesia"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "Calls only the partner Posko Tetangga desk in allowed_peers, after the visitor approves a consent card naming the origin and exact request. The visitor's key goes only to their chosen model router, never to the partner."
+  },
+  "theme": {
+    "primary": "#0b5563"
+  }
+}

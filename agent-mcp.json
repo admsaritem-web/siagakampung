@@ -1,0 +1,7 @@
+{
+  "available": false,
+  "front_man": "siaga_coordinator",
+  "network": "siaga_kampung",
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "reason": "Static bundle; call the published network through agent-manifest.json or the read-only action bridge."
+}

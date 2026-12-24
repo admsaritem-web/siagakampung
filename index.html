@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiagaKampung — the neighborhood that answers before the water rises</title>
+<meta name="description" content="An open agentic website for Indonesian kampung flood and earthquake readiness: live hazard checks, a code-computed household plan, and mutual-aid matching that never exposes names or phone numbers.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Open Agentic Web · MVP Profile 0.3 · open source (MIT)</p>
+    <h1>SiagaKampung</h1>
+    <p class="tagline">The neighborhood that answers <em>before</em> the water rises.</p>
+    <p class="lede">In an Indonesian kampung, readiness lives in people's heads: who has a boat, whose fridge can keep insulin cold, which hall stays dry. SiagaKampung turns that knowledge into an agent network any website can call — while names and phone numbers never leave the neighborhood. Live rain and earthquake data, a household plan computed by code (not guessed by a model), and a partner posko desk that is contacted only after you approve a consent card.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="#assistant">Ask the readiness desk</a>
+      <a class="button" href="#workbench">No-key workbench</a>
+      <a class="button ghost" href="agent-manifest.json">agent-manifest.json</a>
+      <a class="button ghost" href="siaga_kampung.network.json">network .json</a>
+    </div>
+    <p class="emergency">Emergency? Call <strong>112</strong> and follow BMKG / local BPBD instructions. This desk prepares; it never declares a place safe.</p>
+  </div>
+</header>
+
+<main>
+<section class="cards" aria-label="How it works">
+  <article><h2>1 · Live hazards, code decides</h2><p>72-hour rainfall (Open-Meteo) and recent M4+ earthquakes (USGS) are fetched in your browser. The risk band is computed by deterministic code from those figures; the model only explains them.</p></article>
+  <article><h2>2 · A plan with real quantities</h2><p>People, elderly, infant, cold medicine, past flood depth: code computes water litres, meals, triggers, and a readiness score. Saving the plan asks you first and leaves a SHA-256 receipt in this browser only.</p></article>
+  <article><h2>3 · Mutual aid without exposure</h2><p>Matches show capability and RT zone only — boat in RT 02, generator in RT 04. Contact happens through the posko desk. There is no name or phone field anywhere in the system to leak.</p></article>
+  <article><h2>4 · Partner desk, consent first</h2><p>The coordinator can ask the Posko Tetangga partner network. A consent card names the origin and the exact request before anything is sent; its agents then run in your browser, on your model. Your key goes only to your router.</p></article>
+</section>
+
+<section id="assistant" class="panel">
+  <h2>Ask the readiness desk</h2>
+  <p class="hint">Four agents run in your browser: coordinator, hazard scout, household planner, mutual-aid matcher. Bring your own key — the site never sees or pays for it. Your messages and the page data the agents read go to the model provider you choose.</p>
+
+  <details id="settings" class="settings">
+    <summary>⚙ AI model settings</summary>
+    <label>Provider
+      <select id="provider">
+        <option value="otari">Mozilla Otari</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="openai">OpenAI</option>
+        <option value="custom">Custom OpenAI-compatible</option>
+      </select>
+    </label>
+    <label>Router base URL <input id="base-url" type="url" autocomplete="off"></label>
+    <label>Model <input id="model" type="text" autocomplete="off"></label>
+    <label>API key <input id="api-key" type="password" data-agent-check="key" autocomplete="off" placeholder="Paste your own key; it stays in this browser"></label>
+    <div class="row">
+      <button id="save-key" data-agent-check="key-save" class="primary">Save and start</button>
+      <button id="delete-key">Delete saved setup</button>
+      <span id="key-status" role="status"></span>
+    </div>
+  </details>
+
+  <div class="samples" id="samples" aria-label="Sample questions"></div>
+  <div id="chat-log" class="chat-log" aria-live="polite"></div>
+  <div class="composer">
+    <textarea id="chat-input" data-agent-check="input" rows="3" placeholder="Ask in English or Bahasa Indonesia — e.g. “Berapa hujan 72 jam ke depan di Semarang, dan apa yang harus disiapkan RT kami malam ini?”"></textarea>
+    <button id="chat-send" data-agent-check="send" class="primary">Send</button>
+  </div>
+  <details class="trace-box">
+    <summary>Execution trace (agents, tools, consent — never your key)</summary>
+    <ol id="trace" class="trace"></ol>
+  </details>
+</section>
+
+<section id="workbench" class="panel">
+  <h2>No-key workbench</h2>
+  <p class="hint">The same site actions the agents call, driven directly. No model, no key, nothing sent anywhere except the public hazard APIs.</p>
+  <div class="grid">
+    <form id="hazard-form" class="mini">
+      <h3>Live hazard check</h3>
+      <label>City
+        <select id="hazard-city">
+          <option>Semarang</option><option>Jakarta</option><option>Bandung</option>
+          <option>Surabaya</option><option>Yogyakarta</option>
+        </select>
+      </label>
+      <button class="primary" type="submit">Check hazards</button>
+      <pre id="hazard-out" class="out"></pre>
+    </form>
+    <form id="plan-form" class="mini">
+      <h3>Household readiness plan</h3>
+      <label>People <input id="plan-people" type="number" min="1" max="30" value="5"></label>
+      <label>Elderly <input id="plan-elderly" type="number" min="0" value="1"></label>
+      <label>Past flood depth (cm) <input id="plan-flood" type="number" min="0" value="40"></label>
+      <label>Floor <input id="plan-floor" type="number" min="1" value="1"></label>
+      <label class="check"><input id="plan-infant" type="checkbox"> Infant in household</label>
+      <label class="check"><input id="plan-cold" type="checkbox" checked> Medicine must stay refrigerated</label>
+      <button class="primary" type="submit">Build plan</button>
+      <pre id="plan-out" class="out"></pre>
+    </form>
+    <form id="aid-form" class="mini">
+      <h3>Mutual-aid match <span class="badge">demo registry</span></h3>
+      <label>Capability needed
+        <select id="aid-need">
+          <option value="generator">Generator (genset)</option>
+          <option value="boat">Boat (perahu)</option>
+          <option value="medicine fridge">Medicine fridge</option>
+          <option value="shelter">Shelter hall</option>
+          <option value="first aid">First-aid team</option>
+          <option value="pickup vehicle">Pickup vehicle</option>
+          <option value="clean water">Clean water</option>
+        </select>
+      </label>
+      <label>Your zone
+        <select id="aid-zone"><option>RT 01</option><option>RT 02</option><option>RT 03</option><option selected>RT 04</option><option>RT 05</option></select>
+      </label>
+      <button class="primary" type="submit">Find matches</button>
+      <pre id="aid-out" class="out"></pre>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>For other agent websites</h2>
+  <p>Call this network by its URL — <code>siaga_kampung</code> next to <code>agent-manifest.json</code> — or use the read-only action bridge, which shares three reads with any caller origin: <code>get_neighborhood_state</code>, <code>check_hazards</code>, <code>match_mutual_aid</code>. Private context is deny-by-default; only <code>household_size</code> and <code>zone</code> may pass downstream inside the network, and nothing private passes to a partner.</p>
+  <p class="hint">Published artifacts: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="siaga_kampung.network.json">siaga_kampung.network.json</a> · <a href="links.json">links.json</a> · <a href="bridge/action-bridge.html">action bridge</a> · runtime in <code>runtime/runtime.js</code> (original, dependency-free).</p>
+</section>
+</main>
+
+<footer>
+  <p>SiagaKampung · built for the Open Agentic Web Challenge · demo resource registry is fictional; hazard data is live from Open-Meteo and USGS · confirm warnings with BMKG and local BPBD.</p>
+</footer>
+
+<dialog id="confirm-dialog">
+  <h3 id="confirm-title"></h3>
+  <pre id="confirm-body"></pre>
+  <div class="row">
+    <button id="confirm-yes" class="primary">Confirm</button>
+    <button id="confirm-no">Do not run it</button>
+  </div>
+</dialog>
+
+<dialog id="consent-dialog">
+  <h3>Contact a partner site?</h3>
+  <p id="consent-body"></p>
+  <pre id="consent-request"></pre>
+  <p class="hint">The partner's agents will run in your browser on your model. Your API key is sent only to your model router, never to the partner. No household details are included.</p>
+  <div class="row">
+    <button id="consent-yes" class="primary">Allow this request</button>
+    <button id="consent-no">Do not contact them</button>
+  </div>
+</dialog>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>
